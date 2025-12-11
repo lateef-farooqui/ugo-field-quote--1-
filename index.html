@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect x='50' y='50' width='420' height='420' rx='60' fill='%230f172a'/%3E%3Crect x='30' y='30' width='420' height='420' rx='60' fill='%23facc15' stroke='%230f172a' stroke-width='30'/%3E%3Ctext x='50%25' y='57%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='200' fill='%230f172a' letter-spacing='-10'%3EUGO%3C/text%3E%3C/svg%3E">
+    <title>UGO Inspect and Quote</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load html2pdf from reliable CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+      button { cursor: pointer; }
+      
+      /* Google Maps Autocomplete Fix */
+      .pac-container {
+        z-index: 99999 !important;
+        border-radius: 0.5rem;
+        margin-top: 4px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        border: 1px solid #334155;
+        background-color: #1e293b; /* slate-800 */
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      .pac-item {
+        border-top: 1px solid #334155;
+        padding: 8px 12px;
+        color: #cbd5e1; /* slate-300 */
+        cursor: pointer;
+      }
+      .pac-item:hover {
+        background-color: #334155; /* slate-700 */
+      }
+      .pac-item-query {
+        color: #fff;
+        font-weight: bold;
+      }
+      
+      /* High Contrast Mode Overrides */
+      body.high-contrast {
+        --hc-text: #000000;
+        --hc-bg: #ffffff;
+        --hc-border: #000000;
+        background-color: var(--hc-bg) !important;
+        color: var(--hc-text) !important;
+      }
+      
+      /* Force all slate/dark backgrounds to white */
+      body.high-contrast [class*="bg-slate-"],
+      body.high-contrast [class*="bg-gray-"],
+      body.high-contrast [class*="bg-zinc-"],
+      body.high-contrast [class*="bg-neutral-"],
+      body.high-contrast [class*="bg-stone-"],
+      body.high-contrast [class*="bg-blue-9"], /* Deep blue navs */
+      body.high-contrast .bg-black {
+        background-color: var(--hc-bg) !important;
+        color: var(--hc-text) !important;
+      }
+
+      /* Force all light text to black */
+      body.high-contrast [class*="text-slate-"],
+      body.high-contrast [class*="text-gray-"],
+      body.high-contrast [class*="text-white"],
+      body.high-contrast .text-white {
+        color: var(--hc-text) !important;
+      }
+      
+      /* Fix Colored Text to Black for contrast */
+      body.high-contrast [class*="text-blue-"],
+      body.high-contrast [class*="text-green-"],
+      body.high-contrast [class*="text-red-"],
+      body.high-contrast [class*="text-yellow-"],
+      body.high-contrast [class*="text-orange-"],
+      body.high-contrast [class*="text-purple-"] {
+         color: var(--hc-text) !important;
+      }
+
+      /* Ensure Borders are visible */
+      body.high-contrast [class*="border-"] {
+        border-color: var(--hc-border) !important;
+        border-width: 2px !important;
+      }
+      
+      /* Inputs and Controls */
+      body.high-contrast input,
+      body.high-contrast select,
+      body.high-contrast textarea,
+      body.high-contrast button {
+        background-color: var(--hc-bg) !important;
+        color: var(--hc-text) !important;
+        border: 2px solid var(--hc-border) !important;
+      }
+      
+      /* Placeholder fix */
+      body.high-contrast input::placeholder {
+        color: #555 !important;
+      }
+
+      /* Primary Buttons: Make Solid Black for contrast against White BG */
+      body.high-contrast .bg-blue-600,
+      body.high-contrast .bg-green-600,
+      body.high-contrast .bg-red-600,
+      body.high-contrast .bg-gradient-to-r {
+         background: #000000 !important;
+         color: #ffffff !important;
+         border: 2px solid #000000 !important;
+      }
+      
+      /* Fix text/icons inside black buttons to be white */
+      body.high-contrast .bg-blue-600 *,
+      body.high-contrast .bg-green-600 *,
+      body.high-contrast .bg-red-600 *,
+      body.high-contrast .bg-gradient-to-r * {
+         color: #ffffff !important; 
+      }
+
+      @media print {
+        @page { size: letter; margin: 0.4in; }
+        *, *::before, *::after {
+          animation: none !important;
+          transition: none !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          opacity: 1 !important;
+        }
+        html, body {
+          height: auto !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: visible !important;
+          background-color: white !important;
+          color: black !important;
+        }
+        #root, main, div[class*="min-h-screen"] {
+          display: block !important;
+          height: auto !important;
+          width: 100% !important;
+          max-width: none !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: visible !important;
+          position: static !important;
+        }
+        .no-print, nav, .fixed, button, input[type="file"], .sticky {
+          display: none !important;
+        }
+        .page-break { break-inside: avoid; page-break-inside: avoid; }
+        .shadow-sm, .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: none !important; }
+        .bg-slate-50, .bg-slate-100 { background-color: #fff !important; }
+        .border { border-color: #e2e8f0 !important; }
+      }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0",
+    "recharts": "https://aistudiocdn.com/recharts@^3.5.0",
+    "firebase/": "https://aistudiocdn.com/firebase@^12.6.0/",
+    "vite": "https://aistudiocdn.com/vite@^7.2.4",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
+    "vite-plugin-pwa": "https://aistudiocdn.com/vite-plugin-pwa@^1.1.0",
+    "idb": "https://aistudiocdn.com/idb@^8.0.3"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-slate-900 text-slate-50">
+    <div id="root"></div>
+    <!-- Entry point -->
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

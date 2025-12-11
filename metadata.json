@@ -1,0 +1,9 @@
+{
+  "name": "Ugo Field Quote",
+  "description": "A professional roofing application for capturing measurements, guided photo inspections, and generating instant tiered quotes.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
